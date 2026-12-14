@@ -4,7 +4,9 @@ from settings import (
     ANCHO_JUGADOR,
     ALTO_JUGADOR,
     VELOCIDAD_JUGADOR,
-    COLOR_JUGADOR
+    VELOCIDAD_SALTO,
+    COLOR_JUGADOR,
+    GRAVEDAD
 )
 
 
@@ -19,6 +21,12 @@ class Player(pygame.sprite.Sprite):
 
         self.velocidad = VELOCIDAD_JUGADOR
 
+        self.velocidad_y = 0
+
+        self.gravedad = GRAVEDAD
+
+        self.en_suelo = False
+
     def mover(self, dt):
         teclas = pygame.key.get_pressed()
 
@@ -31,3 +39,12 @@ class Player(pygame.sprite.Sprite):
             direccion += 1
 
         self.rect.x += direccion * self.velocidad * dt
+
+    def aplicar_gravedad(self, dt):
+        self.velocidad_y += self.gravedad * dt
+        self.rect.y += self.velocidad_y * dt
+
+    def saltar(self):
+        if self.en_suelo:
+            self.velocidad_y = VELOCIDAD_SALTO
+            self.en_suelo = False
