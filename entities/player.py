@@ -17,6 +17,8 @@ class Player(pygame.sprite.Sprite):
 
         self.image = pygame.Surface((ANCHO_JUGADOR, ALTO_JUGADOR))
 
+        self.image.fill(COLOR_JUGADOR)
+        
         self.rect = self.image.get_frect(topleft=(x, y))
 
         self.velocidad = VELOCIDAD_JUGADOR
@@ -41,6 +43,7 @@ class Player(pygame.sprite.Sprite):
         self.rect.x += direccion * self.velocidad * dt
 
     def aplicar_gravedad(self, dt):
+        self.posicion_anterior_y = self.rect.y
         self.velocidad_y += self.gravedad * dt
         self.rect.y += self.velocidad_y * dt
 
@@ -48,3 +51,19 @@ class Player(pygame.sprite.Sprite):
         if self.en_suelo:
             self.velocidad_y = VELOCIDAD_SALTO
             self.en_suelo = False
+
+    def comprobar_colisiones_verticales(self, plataformas):
+        self.en_suelo = False
+
+        for plataforma in plataformas:
+
+            if self.rect.colliderect(plataforma.rect):
+
+                if self.velocidad_y > 0:
+                    self.rect.bottom = plataforma.rect.top
+                    self.velocidad_y = 0
+                    self.en_suelo = True
+
+                elif self.velocidad_y < 0:
+                    self.rect.top = plataforma.rect.bottom
+                    self.velocidad_y = 0
